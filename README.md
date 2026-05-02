@@ -23,7 +23,6 @@ downloadable WAV voiceovers with Chatterbox Turbo.
 - Insert paralinguistic tags from UI buttons:
   `[clear throat]`, `[sigh]`, `[shush]`, `[cough]`, `[groan]`, `[sniff]`,
   `[gasp]`, `[chuckle]`, `[laugh]`.
-- Insert punctuation-based pauses into the script.
 - Automatically pronounce `zapply` as `zap-lee`, case-insensitively.
 - Preview generated audio and download the WAV output.
 

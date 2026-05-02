@@ -42,13 +42,6 @@ PARALINGUISTIC_TAG_SET = set(PARALINGUISTIC_TAGS)
 PRONUNCIATION_REPLACEMENTS = [
     (re.compile(r"\bzapply\b", flags=re.IGNORECASE), "zap-lee"),
 ]
-PAUSE_MARKS = [
-    ("Short pause", ", "),
-    ("Medium pause", ". "),
-    ("Long pause", "... "),
-    ("Line break", "\n"),
-]
-
 
 def _running_on_hf_space() -> bool:
     return bool(os.getenv("SPACE_ID") or os.getenv("SPACE_AUTHOR_NAME"))
@@ -266,14 +259,6 @@ with gr.Blocks(title="Chatterbox Voiceovers") as demo:
                 with gr.Row():
                     tag_buttons = [gr.Button(tag, size="sm") for tag in PARALINGUISTIC_TAGS]
 
-            with gr.Group(elem_classes=["tag-row"]):
-                gr.Markdown("Pause helpers")
-                with gr.Row():
-                    pause_buttons = [
-                        gr.Button(label, size="sm")
-                        for label, _pause_mark in PAUSE_MARKS
-                    ]
-
         with gr.Column(scale=5):
             reference_audio = gr.Audio(
                 label="Optional voice reference to change the voice",
@@ -312,14 +297,6 @@ with gr.Blocks(title="Chatterbox Voiceovers") as demo:
             outputs=[script_input, count_output],
             js=insert_text_js(f"{tag} "),
         )
-    for pause_button, (_label, pause_mark) in zip(pause_buttons, PAUSE_MARKS):
-        pause_button.click(
-            fn=sync_script_and_count,
-            inputs=script_input,
-            outputs=[script_input, count_output],
-            js=insert_text_js(pause_mark),
-        )
-
     generate_button.click(
         fn=generate_voiceover,
         inputs=[script_input, reference_audio],
