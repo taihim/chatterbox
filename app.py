@@ -161,13 +161,49 @@ def sync_script_and_count(script: str) -> Tuple[str, str]:
 
 
 CSS = """
+:root, body, .gradio-container {
+  color-scheme: dark;
+  background: #101114;
+}
+.gradio-container {
+  color: #f4f4f5;
+}
 .tag-row button {
   min-width: 6rem;
 }
 .voiceover-output audio {
   width: 100%;
 }
+textarea, input, select {
+  background: #14161a !important;
+  color: #f4f4f5 !important;
+}
 """
+
+DARK_THEME = gr.themes.Soft().set(
+    body_background_fill="#101114",
+    body_background_fill_dark="#101114",
+    body_text_color="#f4f4f5",
+    body_text_color_dark="#f4f4f5",
+    background_fill_primary="#101114",
+    background_fill_primary_dark="#101114",
+    background_fill_secondary="#17181c",
+    background_fill_secondary_dark="#17181c",
+    block_background_fill="#17181c",
+    block_background_fill_dark="#17181c",
+    block_border_color="#2a2d34",
+    block_border_color_dark="#2a2d34",
+    input_background_fill="#14161a",
+    input_background_fill_dark="#14161a",
+    input_border_color="#30333b",
+    input_border_color_dark="#30333b",
+    button_primary_background_fill="#7c3aed",
+    button_primary_background_fill_dark="#7c3aed",
+    button_primary_background_fill_hover="#8b5cf6",
+    button_primary_background_fill_hover_dark="#8b5cf6",
+    button_primary_text_color="#ffffff",
+    button_primary_text_color_dark="#ffffff",
+)
 
 INSERT_TEXT_JS = """
 (script) => {
@@ -294,6 +330,7 @@ with gr.Blocks(title="Chatterbox Voiceovers") as demo:
 
 if __name__ == "__main__":
     demo.queue(max_size=20, default_concurrency_limit=1).launch(
+        theme=DARK_THEME,
         css=CSS,
         share=_env_flag("GRADIO_SHARE", default=False),
         ssr_mode=False,
