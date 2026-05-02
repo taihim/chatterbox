@@ -2,11 +2,6 @@ import os
 import tempfile
 from typing import Optional, Tuple
 
-import gradio as gr
-import torch
-import torchaudio as ta
-from chatterbox.tts_turbo import ChatterboxTurboTTS
-
 try:
     import spaces
 except ImportError:
@@ -22,6 +17,11 @@ except ImportError:
             return decorator
 
     spaces = _LocalSpaces()
+
+import gradio as gr
+import torch
+import torchaudio as ta
+from chatterbox.tts_turbo import ChatterboxTurboTTS
 
 
 MAX_CHARS = 2000
