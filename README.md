@@ -1,5 +1,5 @@
 ---
-title: Chatterbox Turbo
+title: Chatterbox Voiceovers
 emoji: 📊
 colorFrom: pink
 colorTo: purple
@@ -8,20 +8,20 @@ sdk_version: 6.8.0
 app_file: app.py
 pinned: false
 license: mit
-short_description: Script to voiceover model
+short_description: Reel script to voiceover model
 ---
 
-# Chatterbox Turbo Voiceovers
+# Chatterbox Voiceovers
 
 This Space serves a Gradio app for turning short Instagram Reel scripts into
-downloadable WAV voiceovers with Chatterbox Turbo.
+downloadable WAV voiceovers with the base English Chatterbox TTS model.
 
 ## Features
 
 - Paste a script up to 2,000 characters.
 - Upload or record an optional reference clip for voice cloning.
 - Insert supported paralinguistic tags from UI buttons:
-  `[laugh]`, `[chuckle]`, `[sigh]`, `[gasp]`, `[cough]`, `[whisper]`, `[breath]`.
+  `[laugh]`, `[chuckle]`, `[sigh]`, `[gasp]`, `[cough]`.
 - Preview generated audio and download the WAV output.
 
 ## ZeroGPU

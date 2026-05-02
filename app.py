@@ -21,7 +21,7 @@ except ImportError:
 import gradio as gr
 import torch
 import torchaudio as ta
-from chatterbox.tts_turbo import ChatterboxTurboTTS
+from chatterbox.tts import ChatterboxTTS
 
 
 MAX_CHARS = 2000
@@ -31,13 +31,18 @@ PARALINGUISTIC_TAGS = [
     "[sigh]",
     "[gasp]",
     "[cough]",
-    "[whisper]",
-    "[breath]",
 ]
 
 
 def _running_on_hf_space() -> bool:
     return bool(os.getenv("SPACE_ID") or os.getenv("SPACE_AUTHOR_NAME"))
+
+
+def _env_flag(name: str, default: bool = False) -> bool:
+    value = os.getenv(name)
+    if value is None:
+        return default
+    return value.strip().lower() in {"1", "true", "yes", "on"}
 
 
 def _resolve_device() -> str:
@@ -50,7 +55,7 @@ def _resolve_device() -> str:
 
 
 DEVICE = _resolve_device()
-MODEL = ChatterboxTurboTTS.from_pretrained(device=DEVICE)
+MODEL = ChatterboxTTS.from_pretrained(device=DEVICE)
 
 
 def _estimate_gpu_duration(script: str, reference_audio: Optional[str]) -> int:
@@ -101,7 +106,7 @@ def generate_voiceover(
     except TypeError as exc:
         if not reference_audio:
             raise gr.Error(
-                "This Chatterbox Turbo build requires a reference voice clip. "
+                "This Chatterbox build requires a reference voice clip. "
                 "Upload a short WAV, MP3, FLAC, M4A, or OGG file and try again."
             ) from exc
         raise gr.Error(f"Generation failed: {exc}") from exc
@@ -135,10 +140,10 @@ CSS = """
 """
 
 
-with gr.Blocks(css=CSS, title="Chatterbox Turbo Voiceovers") as demo:
+with gr.Blocks(title="Chatterbox Voiceovers") as demo:
     gr.Markdown(
         """
-        # Chatterbox Turbo Voiceovers
+        # Chatterbox Voiceovers
         Create short-form voiceovers from reel scripts. Add expressive tags inline, upload an optional voice reference, then generate a WAV.
         """
     )
@@ -185,7 +190,7 @@ with gr.Blocks(css=CSS, title="Chatterbox Turbo Voiceovers") as demo:
                 "I thought this would take all afternoon [sigh], but the whole edit was done before my coffee got cold."
             ],
             [
-                "Here is the simple three-part hook that keeps people watching [breath]. Problem, surprise, payoff."
+                "Here is the simple three-part hook that keeps people watching [chuckle]. Problem, surprise, payoff."
             ],
         ],
         inputs=[script_input],
@@ -208,4 +213,7 @@ with gr.Blocks(css=CSS, title="Chatterbox Turbo Voiceovers") as demo:
 
 
 if __name__ == "__main__":
-    demo.queue(max_size=20, default_concurrency_limit=1).launch()
+    demo.queue(max_size=20, default_concurrency_limit=1).launch(
+        css=CSS,
+        share=_env_flag("GRADIO_SHARE", default=False),
+    )
