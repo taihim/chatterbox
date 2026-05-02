@@ -296,4 +296,5 @@ if __name__ == "__main__":
     demo.queue(max_size=20, default_concurrency_limit=1).launch(
         css=CSS,
         share=_env_flag("GRADIO_SHARE", default=False),
+        ssr_mode=False,
     )
