@@ -26,6 +26,26 @@ from chatterbox.tts_turbo import ChatterboxTurboTTS
 
 
 MAX_CHARS = 2000
+APP_DIR = os.path.dirname(os.path.abspath(__file__))
+DEFAULT_VOICES = [
+    {
+        "label": "Elizabeth Klett (female)",
+        "path": os.path.join(APP_DIR, "assets", "voices", "elizabeth_klett_female.mp3"),
+    },
+    {
+        "label": "Mark F. Smith (male)",
+        "path": os.path.join(APP_DIR, "assets", "voices", "mark_smith_male.mp3"),
+    },
+    {
+        "label": "David Clarke (male)",
+        "path": os.path.join(APP_DIR, "assets", "voices", "david_clarke_male.mp3"),
+    },
+]
+DEFAULT_VOICE_CHOICES = [voice["label"] for voice in DEFAULT_VOICES]
+DEFAULT_VOICE_PATH_BY_LABEL = {
+    voice["label"]: voice["path"] for voice in DEFAULT_VOICES
+}
+
 PARALINGUISTIC_TAGS = [
     "[clear throat]",
     "[sigh]",
@@ -42,6 +62,7 @@ PARALINGUISTIC_TAG_SET = set(PARALINGUISTIC_TAGS)
 PRONUNCIATION_REPLACEMENTS = [
     (re.compile(r"\bzapply\b", flags=re.IGNORECASE), "zap-lee"),
 ]
+
 
 def _running_on_hf_space() -> bool:
     return bool(os.getenv("SPACE_ID") or os.getenv("SPACE_AUTHOR_NAME"))
@@ -153,6 +174,14 @@ def sync_script_and_count(script: str) -> Tuple[str, str]:
     return script, character_count(script)
 
 
+def select_default_voice(default_voice: str) -> str:
+    fallback_voice = DEFAULT_VOICE_CHOICES[0]
+    return DEFAULT_VOICE_PATH_BY_LABEL.get(
+        default_voice,
+        DEFAULT_VOICE_PATH_BY_LABEL[fallback_voice],
+    )
+
+
 CSS = """
 :root, body, .gradio-container {
   color-scheme: dark;
@@ -237,7 +266,9 @@ with gr.Blocks(title="Chatterbox Voiceovers") as demo:
     gr.Markdown(
         """
         # Chatterbox Voiceovers
-        Create short-form voiceovers from reel scripts with Chatterbox Turbo. Add expressive tags inline, upload an optional voice reference, then generate a WAV.
+        Create short-form voiceovers from reel scripts with Chatterbox Turbo.
+        Add expressive tags inline, choose a bundled voice or upload a voice
+        reference, then generate a WAV.
         """
     )
 
@@ -260,10 +291,16 @@ with gr.Blocks(title="Chatterbox Voiceovers") as demo:
                     tag_buttons = [gr.Button(tag, size="sm") for tag in PARALINGUISTIC_TAGS]
 
         with gr.Column(scale=5):
+            default_voice = gr.Dropdown(
+                label="Default voice",
+                choices=DEFAULT_VOICE_CHOICES,
+                value=DEFAULT_VOICE_CHOICES[0],
+            )
             reference_audio = gr.Audio(
-                label="Optional voice reference to change the voice",
+                label="Voice reference",
                 sources=["upload", "microphone"],
                 type="filepath",
+                value=DEFAULT_VOICE_PATH_BY_LABEL[DEFAULT_VOICE_CHOICES[0]],
             )
             generate_button = gr.Button("Generate voiceover", variant="primary")
 
@@ -290,6 +327,7 @@ with gr.Blocks(title="Chatterbox Voiceovers") as demo:
     )
 
     script_input.change(character_count, inputs=script_input, outputs=count_output)
+    default_voice.change(select_default_voice, inputs=default_voice, outputs=reference_audio)
     for tag_button, tag in zip(tag_buttons, PARALINGUISTIC_TAGS):
         tag_button.click(
             fn=sync_script_and_count,

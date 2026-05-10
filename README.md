@@ -19,12 +19,26 @@ downloadable WAV voiceovers with Chatterbox Turbo.
 ## Features
 
 - Paste a script up to 2,000 characters.
-- Upload or record an optional reference clip for voice cloning.
+- Select one of three bundled default voice references, or upload/record a
+  custom reference clip for voice cloning.
 - Insert paralinguistic tags from UI buttons:
   `[clear throat]`, `[sigh]`, `[shush]`, `[cough]`, `[groan]`, `[sniff]`,
   `[gasp]`, `[chuckle]`, `[laugh]`.
 - Automatically pronounce `zapply` as `zap-lee`, case-insensitively.
 - Preview generated audio and download the WAV output.
+
+## Bundled Voices
+
+The default voice references are 20-second MP3 excerpts from LibriVox
+recordings. LibriVox recordings are public domain in the USA; verify copyright
+status before deploying in jurisdictions with different public-domain rules.
+
+- `assets/voices/elizabeth_klett_female.mp3`: Elizabeth Klett reading
+  `Pride and Prejudice (version 4)`, chapter 2.
+- `assets/voices/mark_smith_male.mp3`: Mark F. Smith reading
+  `How to Live on Twenty-Four Hours a Day`, chapter 1.
+- `assets/voices/david_clarke_male.mp3`: David Clarke reading
+  `A Study In Scarlet (Version 6)`, chapter 1.
 
 ## ZeroGPU
 
