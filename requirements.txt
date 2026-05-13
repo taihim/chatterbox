@@ -1,2 +1,5 @@
+--extra-index-url https://download.pytorch.org/whl/cu128
+torch==2.9.1+cu128
+torchaudio==2.9.1+cu128
 chatterbox-tts==0.1.7
 spaces
