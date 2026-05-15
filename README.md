@@ -13,8 +13,9 @@ short_description: Reel script to voiceover model
 
 # Chatterbox Voiceovers
 
-This Space serves a Gradio app for turning short Instagram Reel scripts into
-downloadable WAV voiceovers with Chatterbox Turbo.
+This app serves a Gradio interface for turning short Instagram Reel scripts
+into downloadable WAV voiceovers with Chatterbox Turbo. It is configured to run
+on CPU by default.
 
 ## Features
 
@@ -40,9 +41,14 @@ status before deploying in jurisdictions with different public-domain rules.
 - `assets/voices/david_clarke_male.mp3`: David Clarke reading
   `A Study In Scarlet (Version 6)`, chapter 1.
 
-## ZeroGPU
+## CPU Runtime
 
-The app is built for Hugging Face ZeroGPU. Select ZeroGPU in the Space hardware
-settings. The model is loaded on `cuda` at module startup, and generation is
-wrapped with `@spaces.GPU(...)` so GPU time is only requested while creating
-audio.
+The app defaults to `CHATTERBOX_DEVICE=cpu`, so it runs on machines without a
+CUDA GPU. CPU generation can be slow for longer scripts, so the Gradio queue is
+limited to one concurrent generation.
+
+To force a different device, set `CHATTERBOX_DEVICE` before launching:
+
+```bash
+CHATTERBOX_DEVICE=cuda python app.py
+```

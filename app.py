@@ -3,22 +3,6 @@ import re
 import tempfile
 from typing import Optional, Tuple
 
-try:
-    import spaces
-except ImportError:
-    class _LocalSpaces:
-        @staticmethod
-        def GPU(*args, **kwargs):
-            if args and callable(args[0]) and len(args) == 1 and not kwargs:
-                return args[0]
-
-            def decorator(fn):
-                return fn
-
-            return decorator
-
-    spaces = _LocalSpaces()
-
 import gradio as gr
 import torch
 import torchaudio as ta
@@ -64,10 +48,6 @@ PRONUNCIATION_REPLACEMENTS = [
 ]
 
 
-def _running_on_hf_space() -> bool:
-    return bool(os.getenv("SPACE_ID") or os.getenv("SPACE_AUTHOR_NAME"))
-
-
 def _env_flag(name: str, default: bool = False) -> bool:
     value = os.getenv(name)
     if value is None:
@@ -79,22 +59,11 @@ def _resolve_device() -> str:
     override = os.getenv("CHATTERBOX_DEVICE")
     if override:
         return override
-    if _running_on_hf_space():
-        return "cuda"
-    return "cuda" if torch.cuda.is_available() else "cpu"
+    return "cpu"
 
 
 DEVICE = _resolve_device()
 MODEL = ChatterboxTurboTTS.from_pretrained(device=DEVICE)
-
-
-def _estimate_gpu_duration(
-    script: str,
-    reference_audio: Optional[str],
-) -> int:
-    del reference_audio
-    chars = len(script or "")
-    return min(180, max(60, 30 + chars // 18))
 
 
 def _validate_script(script: str) -> str:
@@ -136,7 +105,6 @@ def _save_wav(wav: torch.Tensor, sample_rate: int) -> str:
     return output.name
 
 
-@spaces.GPU(duration=_estimate_gpu_duration)
 def generate_voiceover(
     script: str,
     reference_audio: Optional[str],
