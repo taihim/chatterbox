@@ -1,1 +1,2 @@
 chatterbox-tts==0.1.7
+resemble-perth==1.0.1
